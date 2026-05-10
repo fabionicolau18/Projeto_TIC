@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pt" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RecomendaFilmes</title>
+    <!-- ✅ ESTILOS NO LUGAR CERTO -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#165DFF',
+                        success: '#00B42A',
+                        danger: '#F53F3F',
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .line-clamp-2 {
+                display: -webkit-box;
+                -webkit-line-clamp: 2;
+                -webkit-box-orient: vertical;
+                overflow: hidden;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 dark:bg-gray-900 text-gray-800 dark:text-gray-200 min-h-screen">
+
+    <!-- ✅ CABEÇALho -->
+    <header class="sticky top-0 z-10 bg-white/80 dark:bg-gray-900/80 backdrop-blur border-b border-gray-200 dark:border-gray-800 px-4 py-3 mb-6">
+        <div class="container mx-auto flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <i class="fa fa-film text-primary text-xl"></i>
+                <h1 class="text-lg font-bold">RecomendaFilmes</h1>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <!-- Idiomas -->
+                <button id="ptBtn" onclick="mudarIdioma('pt')" class="px-2 py-1 rounded bg-primary text-white text-sm">PT</button>
+                <button id="enBtn" onclick="mudarIdioma('en')" class="px-2 py-1 rounded hover:bg-gray-200 dark:hover:bg-gray-700 text-sm">EN</button>
+
+                <!-- Tema -->
+                <button onclick="alternarTema()" class="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-800">
+                    <i class="fa fa-moon-o dark:hidden"></i>
+                    <i class="fa fa-sun-o hidden dark:inline"></i>
+                </button>
+
+                <!-- Área do Usuário -->
+                <div id="areaUsuario" class="text-sm"></div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 pb-20">
+        <h2 id="tituloPagina" class="text-[clamp(1.5rem,3vw,2.5rem)] font-bold text-center mb-8">Encontre os melhores filmes</h2>
+
+        <!-- ✅ BARRA DE PESQUISA -->
+        <div class="max-w-2xl mx-auto mb-10 p-4 bg-white dark:bg-gray-800 rounded-xl shadow-md">
+            <div class="grid md:grid-cols-3 gap-3 mb-3">
+                <div class="md:col-span-2">
+                    <label class="block text-sm mb-1" id="lblBuscar">Buscar filme</label>
+                    <input id="buscarInput" type="text" placeholder="Ex: Vingadores, Titanic..." 
+                           class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-transparent">
+                </div>
+                <div>
+                    <label class="block text-sm mb-1" id="lblGenero">Gênero</label>
+                    <select id="generoSelect" class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-transparent">
+                        <option value="">Todos os Gêneros</option>
+                        <option value="Ação">Ação</option>
+                        <option value="Comédia">Comédia</option>
+                        <option value="Drama">Drama</option>
+                        <option value="Terror">Terror</option>
+                        <option value="Romance">Romance</option>
+                        <option value="Ficção Científica">Ficção Científica</option>
+                    </select>
+                </div>
+            </div>
+            <button onclick="pesquisarFilmes()" class="w-full bg-primary hover:bg-primary/90 text-white font-medium py-2.5 rounded-lg transition">
+                <i class="fa fa-search mr-1"></i> <span id="btnBuscar">Pesquisar</span>
+            </button>
+        </div>
+
+        <!-- ✅ LISTA DE FILMES -->
+        <div id="listaFilmes" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+            <div class="col-span-full text-center py-16 text-gray-500 dark:text-gray-400">
+                <i class="fa fa-film text-6xl mb-4"></i>
+                <p>Nenhum filme cadastrado ainda.<br>Clique no botão <strong class="text-primary">+</strong> abaixo para adicionar o primeiro!</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- ✅ BOTÃO ADICIONAR -->
+    <button id="btnAdicionar" onclick="abrirModal('adicionar')" 
+            class="fixed right-6 bottom-6 w-14 h-14 rounded-full bg-primary hover:bg-primary/90 text-white text-xl shadow-lg flex items-center justify-center transition z-20">
+        <i class="fa fa-plus"></i>
+    </button>
+
+    <!-- ✅ MODAL -->
+    <div id="modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 hidden p-4">
+        <div class="bg-white dark:bg-gray-800 rounded-xl w-full max-w-md max-h-[90vh] overflow-y-auto shadow-2xl">
+            <div class="p-4 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center">
+                <h3 id="tituloModal" class="font-bold text-lg"></h3>
+                <button onclick="fecharModal()" class="text-gray-500 hover:text-gray-700 dark:hover:text-gray-400 dark:hover:text-gray-200 text-xl leading-none">
+                    <i class="fa fa-times"></i>
+                </button>
+            </div>
+            <div id="conteudoModal" class="p-4"></div>
+        </div>
+    </div>
+
+    <!-- ✅ SCRIPTS NA ORDEM CERTA -->
+    <script src="auth.js"></script>
+    <script src="filmes.js"></script>
+    <script src="app.js"></script>
+
+</body>
+</html>
